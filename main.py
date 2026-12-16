@@ -1,38 +1,42 @@
-"""Write the bathroom-mirror note to /output/entry.txt.
+"""Write a one-line bathroom mirror note to /output/entry.txt.
 
-The note is a small confession left for a partner who would otherwise
-scroll half the night: the charger was hidden on purpose, and breakfast
-is the apology.
+The note is meant to feel like something a kind housemate would
+actually stick on the mirror: a small, specific observation first,
+then a gentle nudge that lands before the coffee does.
 """
 
 import os
 
+MAX_CHARS = 140
+OUTPUT_PATH = "/output/entry.txt"
+
 NOTE = (
-    "I hid your charger so you'd actually sleep. It's in my sock drawer "
-    "with an apology croissant — eat first, forgive second."
+    "You have toothpaste on your chin and a life you're handling "
+    "far better than you give yourself credit for."
 )
 
-MAX_CHARS = 140
 
-
-def check(note: str) -> str:
-    """Return the note stripped, refusing anything the gate would reject."""
-    text = note.strip()
-    if not text:
-        raise ValueError("the note is empty")
-    if "\n" in text:
-        raise ValueError("a mirror note is one line")
-    if len(text) > MAX_CHARS:
-        raise ValueError(f"note is {len(text)} chars, over the {MAX_CHARS} cap")
-    return text
+def validate(note: str) -> str:
+    """Return the note if it fits the one-line mirror-note rules."""
+    cleaned = note.strip()
+    if not cleaned:
+        raise ValueError("note must not be empty")
+    if "\n" in cleaned or "\r" in cleaned:
+        raise ValueError("note must be a single line")
+    if len(cleaned) > MAX_CHARS:
+        raise ValueError(f"note is {len(cleaned)} chars, limit is {MAX_CHARS}")
+    if not cleaned.isascii():
+        raise ValueError("note must be plain English text")
+    return cleaned
 
 
 def main() -> None:
-    text = check(NOTE)
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as fh:
-        fh.write(text + "\n")
-    print(text)
+    note = validate(NOTE)
+    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="\n") as f:
+        f.write(note + "\n")
+    print(note)
+    print(f"characters: {len(note)}/{MAX_CHARS}")
 
 
 if __name__ == "__main__":
